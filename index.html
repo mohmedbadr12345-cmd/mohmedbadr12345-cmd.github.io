@@ -36,7 +36,8 @@
 </main>
 <script>
 (function () {
-  var ENDPOINT = "https://formsubmit.co/ajax/76vdv1@mail.instinct.com";
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfPG55aUHCYEkCPYXMBWCKwreTwFskSZXlSiJZsh2OsgejjdA/formResponse";
+  var ENTRY = "entry.642483248";
   var form = document.getElementById("msgForm");
   var box = document.getElementById("message");
   var btn = document.getElementById("sendBtn");
@@ -50,28 +51,16 @@
     if (!text) { setStatus("اكتب رسالة الأول.", true); box.focus(); return; }
     btn.disabled = true;
     setStatus("جاري الإرسال...", false);
-    var now = new Date();
-    fetch(ENDPOINT, {
+    var body = new URLSearchParams();
+    body.append(ENTRY, text);
+    fetch(FORM_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({
-        message: text,
-        sent_at_local: now.toString(),
-        sent_at_utc: now.toISOString(),
-        page_url: location.href,
-        _subject: "رسالة جديدة من صفحة الرسائل",
-        _template: "table",
-        _captcha: "false"
-      })
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.ok && (j.success === "true" || j.success === true)) {
-          setStatus("تم إرسال رسالتك.", false);
-          form.reset();
-        } else {
-          setStatus("مقدرناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.", true);
-        }
-      });
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body.toString()
+    }).then(function () {
+      setStatus("تم إرسال رسالتك.", false);
+      form.reset();
     }).catch(function () {
       setStatus("مقدرناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.", true);
     }).then(function () { btn.disabled = false; });
