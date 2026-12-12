@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ابعت رسالة</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#f4f2ec;--card:#ffffff;--line:#e2ddd2;--text:#1d1f24;--muted:#5f6672;--accent:#2f6bff;--warnbg:#fff6e0;--warnline:#e0a800;--warntext:#6b4e00}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",Arial,sans-serif;-webkit-text-size-adjust:100%}
+  body{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 48px}
+  .card{width:100%;max-width:620px;background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:26px 22px 22px;box-shadow:0 10px 30px rgba(20,20,30,.07)}
+  h1{font-size:1.6rem;margin:0 0 6px;line-height:1.35}
+  .sub{margin:0 0 18px;color:var(--muted);font-size:.98rem;line-height:1.7}
+  .notice{background:var(--warnbg);border:1.5px solid var(--warnline);border-radius:12px;padding:14px 16px;margin:0 0 20px}
+  .notice strong{display:block;margin-bottom:6px;color:var(--warntext);font-size:1.02rem}
+  .notice p{margin:0;color:var(--warntext);font-size:1rem;line-height:1.8}
+  label{display:block;margin:0 0 8px;font-size:.95rem;color:var(--muted)}
+  textarea{width:100%;min-height:150px;resize:vertical;padding:14px;border-radius:12px;border:1px solid var(--line);
+    background:#fbfaf7;color:var(--text);font:inherit;font-size:1rem;line-height:1.7}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  button{margin-top:14px;width:100%;padding:14px 18px;border:0;border-radius:12px;background:var(--accent);
+    color:#fff;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  #status{margin:14px 0 0;min-height:1.4em;font-size:.98rem;line-height:1.6;color:#1f7a3d}
+  #status.err{color:#b3261e}
+  footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;line-height:1.7}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>ابعت رسالة</h1>
+  <p class="sub">اكتب رسالتك في الخانة اللي تحت، وبعدين اضغط إرسال.</p>
+
+  <div class="notice" role="note">
+    <strong>قبل ما تبعت</strong>
+    <p>الرسالة اللي هتكتبها بتوصل لصاحب الصفحة، ومعاها وقت إرسالها. الرسائل هنا مش مجهولة، ومفيش أي وعد بالخصوصية.</p>
+  </div>
+
+  <form id="msgForm" novalidate>
+    <label for="message">اكتب رسالتك</label>
+    <textarea id="message" name="message" maxlength="2000" placeholder="اكتب هنا..." required></textarea>
+    <button type="submit" id="sendBtn">إرسال</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <footer>الرسالة بتوصل لصاحب الصفحة، ومعاها وقت إرسالها.</footer>
+</main>
+<script>
+(function () {
+  var ENDPOINT = "https://formsubmit.co/ajax/76vdv1@mail.instinct.com";
+  var form = document.getElementById("msgForm");
+  var box = document.getElementById("message");
+  var btn = document.getElementById("sendBtn");
+  var statusEl = document.getElementById("status");
+
+  function setStatus(text, isErr) { statusEl.textContent = text; statusEl.className = isErr ? "err" : ""; }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var text = (box.value || "").trim();
+    if (!text) { setStatus("اكتب رسالة الأول.", true); box.focus(); return; }
+    btn.disabled = true;
+    setStatus("جاري الإرسال...", false);
+    var now = new Date();
+    fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        message: text,
+        sent_at_local: now.toString(),
+        sent_at_utc: now.toISOString(),
+        page_url: location.href,
+        _subject: "رسالة جديدة من صفحة الرسائل",
+        _template: "table",
+        _captcha: "false"
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok && (j.success === "true" || j.success === true)) {
+          setStatus("تم إرسال رسالتك.", false);
+          form.reset();
+        } else {
+          setStatus("مقدرناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.", true);
+        }
+      });
+    }).catch(function () {
+      setStatus("مقدرناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.", true);
+    }).then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
